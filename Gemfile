@@ -31,6 +31,7 @@ group :test do
 end
 
 group :development, :test do
+  gem 'bundler-audit', require: false
   gem 'pry'
   gem 'rack-jekyll', require: false
   gem 'rack-test', require: false
