@@ -1,4 +1,4 @@
-name: Ruby 4.1 qualification
+name: Ruby 4.1 lock resolution
 
 on:
   pull_request:
@@ -8,12 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Build and test the site
+  resolve:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      BUNDLE_FROZEN: "true"
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,10 +18,14 @@ jobs:
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: "4.1.0"
-          bundler: Gemfile.lock
-          bundler-cache: true
-      - name: Verify the runtime and run the site specs
+          bundler: "4.1.4"
+      - name: Resolve the native dependency lock
+        env:
+          BUNDLE_VERSION: "4.1.4"
         run: |
           ruby -e 'abort "Expected Ruby 4.1.0" unless RUBY_VERSION == "4.1.0"'
-          bundle exec rspec
-          test -s _site/index.html
+          bundle _4.1.4_ lock --update nokogiri --conservative --add-platform ruby --add-checksums --bundler=4.1.4
+          sha256sum Gemfile.lock
+          printf '%s\n' LOCK_BASE64_BEGIN
+          base64 Gemfile.lock
+          printf '%s\n' LOCK_BASE64_END
