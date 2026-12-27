@@ -24,7 +24,9 @@ jobs:
           BUNDLE_VERSION: "4.1.4"
         run: |
           ruby -e 'abort "Expected Ruby 4.1.0" unless RUBY_VERSION == "4.1.0"'
-          bundle _4.1.4_ lock --update nokogiri --conservative --add-platform ruby --add-checksums --bundler=4.1.4
+          sed -i "s/^  gem 'github-pages'$/  gem 'github-pages', '= 232'/" Gemfile
+          grep -Fx "  gem 'github-pages', '= 232'" Gemfile
+          bundle _4.1.4_ lock --update nokogiri --conservative --add-checksums --bundler=4.1.4
           sha256sum Gemfile.lock
           printf '%s\n' LOCK_BASE64_BEGIN
           base64 Gemfile.lock
